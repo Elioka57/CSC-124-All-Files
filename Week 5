@@ -1,0 +1,133 @@
+// Week 5: From Functions to Objects
+// Create methods and classes for animal management
+
+Console.WriteLine("=== Noah's Ark - Functions & Objects ===");
+Console.WriteLine();
+
+// Main Variables
+int menuNumber = 0;
+int animalTypes = 0;
+int totalAnimals = 0;
+double totalDailyFood = 0;
+int days = 0;
+
+// Display the menu
+static void DisplayMenu()
+{
+    Console.WriteLine("=== Menu ===");
+    Console.WriteLine("Add Animal = 1");
+    Console.WriteLine("View Summary = 2");
+    Console.WriteLine("Exit = 3");
+}
+
+// Gets user menu choice
+static int GetMenuChoice()
+{
+    int menuChoice;
+
+    do
+    {
+        Console.Write("Enter your choice (1, 2, or 3)");
+        menuChoice = Convert.ToInt32(Console.ReadLine());
+      
+        if (menuChoice != 1 && menuChoice != 2 && menuChoice != 3)
+        {
+            Console.WriteLine("INVALID INPUT: PLEASE TRY AGAIN");
+        }
+    } while (menuChoice != 1 && menuChoice != 2 && menuChoice != 3);
+
+    return menuChoice;
+}
+
+// Calculates daily food
+static double CalculateDailyFood(int count, double foodPerAnimal)
+{
+    double dailyFood = count * foodPerAnimal;
+    return dailyFood;
+}
+
+// Calculates weekly food
+static double CalculateWeeklyFood(double dailyFood)
+{
+    double weeklyFood = dailyFood * 7;
+    return weeklyFood;
+}
+
+// Calculates total food
+static double CalculateVoyageFood(double dailyFood, int days)
+{
+    double totalVoyageFood = dailyFood * days;
+    return totalVoyageFood;
+}
+
+// Display the summary
+static void DisplaySummary(int animalTypes, int totalAnimals,
+    double dailyFood, int voyageDays)
+{
+    Console.WriteLine("Viewing Summary...");
+    Console.WriteLine("=== Summary ===");
+    Console.WriteLine("Animal Types: " + animalTypes);
+    Console.WriteLine("Total Animals: " + totalAnimals);
+    Console.WriteLine("Total Daily Food: " + dailyFood);
+    double weeklyFood = CalculateWeeklyFood(dailyFood);
+    Console.WriteLine("Weekly Food: " + weeklyFood);
+
+    // Method chaining
+    double voyageFood = CalculateVoyageFood(dailyFood, voyageDays);
+
+    Console.WriteLine("Total Food for " + voyageDays +
+        " Days (lbs): " + voyageFood);
+}
+
+// Main program
+while (menuNumber != 3)
+{
+    DisplayMenu();
+
+    // Store the returned menu choice
+    menuNumber = GetMenuChoice();
+
+    switch (menuNumber)
+    {
+        case 1:
+            Console.WriteLine("Adding Animal...");
+            Console.WriteLine("=== Animal Information ===");
+
+            Console.Write("Enter Animal Name: ");
+            string name = Console.ReadLine() ?? "Unknown";
+
+            Console.Write("How Many? ");
+            int count = Convert.ToInt32(Console.ReadLine());
+
+            Console.Write("Food per day per animal (lbs): ");
+            double foodPerAnimal =
+                Convert.ToDouble(Console.ReadLine());
+
+            // Calculate the group's daily food
+            // Scope example: groupDailyFood is local to the case 1 block.
+            double groupDailyFood =
+                CalculateDailyFood(count, foodPerAnimal);
+
+            // Update running totals
+            animalTypes += 1;
+            totalAnimals += count;
+            totalDailyFood += groupDailyFood;
+
+            break;
+
+        case 2:
+            Console.WriteLine("How many days into the voyage?");
+            days = Convert.ToInt32(Console.ReadLine());
+
+            DisplaySummary(animalTypes, totalAnimals, totalDailyFood, days);
+            break;
+
+        case 3:
+            Console.WriteLine("Goodbye!");
+            break;
+
+        default:
+            Console.WriteLine("INVALID INPUT: PLEASE TRY AGAIN");
+            break;
+    }
+}
