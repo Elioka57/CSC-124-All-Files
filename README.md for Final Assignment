@@ -1,0 +1,37 @@
+Noah's Ark Inventory System
+
+Overview
+
+The Noah's Ark Inventory System is a C# console application designed to manage animals aboard Noah's Ark. Users can add, view, search for, and remove animals while keeping track of food requirements and floor assignments.
+
+The program automatically assigns animals to floors based on size and generates reports showing daily food requirements and total food needed for a 40-day voyage.
+
+Features
+- Add Animals: Enter an animal's name, quantity, daily food requirement, carnivore status, and size.
+- View Animals: Display all animals currently in the ark's inventory.
+- Search Animals: Search for an animal by name.
+- Remove Animals: Remove an animal from the inventory.
+- Automatic Floor Assignment: Assign animals to floors based on size:
+  - Large animals: Lower Floor
+  - Medium animals: Middle Floor
+  - Small animals: Upper Floor
+- Floor Capacity: Track the number of animals assigned to each floor and prevent additions that exceed its capacity.
+- Carnivore Warnings: Display a warning when a carnivorous animal is added because it requires separate housing.
+- Food Reports: Calculate daily food requirements for individual animals and each floor.
+- Voyage Report: Calculate total food requirements for a 40-day voyage and compare them with available food supplies.
+
+Floor Capacity Limits
+The program uses the following floor capacity limits:
+Floor	Animal Size	Maximum Animals
+Lower Floor	Large	80
+Middle Floor	Medium	160
+Upper Floor	Small	320
+The program defines these limits.
+
+Limitations
+- Animal information is not permanently saved. The inventory resets when the program closes.
+- Carnivores receive a separate-housing warning, but the program does not independently track carnivore enclosures.
+- Food supplies are tracked in total pounds and are not automatically consumed or updated based on animal requirements.
+- The voyage report assumes a 40-day voyage.
+
+Created by Elliott Mills as a CSC 124 Principles of Computer Science final project.
