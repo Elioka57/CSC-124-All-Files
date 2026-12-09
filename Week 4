@@ -1,0 +1,77 @@
+// Week 4: Multi-Animal Entry System
+// Use loops to manage multiple animal entries
+
+// Beginning Program
+
+Console.WriteLine("=== Noah's Ark Entry System ===");
+Console.WriteLine("");
+
+//Stating Variables for final output
+int menuNumber = 0;
+double animalTypes = 0;
+double totalAnimals = 0;
+double totalDailyFood = 0;
+double fortyDayFood = 0;
+
+//Looping Menu
+while (menuNumber != 3)
+{
+    Console.WriteLine("=== Menu ===");
+    Console.WriteLine("Add Animal = 1");
+    Console.WriteLine("View Summary = 2");
+    Console.WriteLine("Exit = 3");
+    menuNumber = Convert.ToInt32(Console.ReadLine());
+
+    switch (menuNumber)
+    {
+        case 1:
+            // Adding Animals using code from Week 1
+            Console.WriteLine("Adding Animal...");
+            Console.WriteLine(" === Animal Information === ");
+
+            Console.Write("Enter Animal Name: ");
+            string name = Console.ReadLine() ?? "Unknown";
+
+            Console.Write("How Many? ");
+            int count = Convert.ToInt32(Console.ReadLine());
+
+            Console.Write("Food per day? (lbs): ");
+            double food = Convert.ToDouble(Console.ReadLine());
+
+            double dailyFood = count * food;
+            double fortyDayFoodCase1 = dailyFood * 40;
+            
+            //Update Totals
+            animalTypes += 1;
+            totalAnimals += count;
+            totalDailyFood += dailyFood;
+            fortyDayFood += fortyDayFoodCase1;
+            break;
+        
+        case 2:
+            //Summerizing...
+            Console.WriteLine("Viewing Summary...");
+            Console.WriteLine("=== Summary ===");
+            Console.WriteLine("");
+            Console.WriteLine("Animal Types:" +animalTypes);
+            Console.WriteLine("Total Animals:" +totalAnimals);
+            Console.WriteLine("Total Daily Food:" +totalDailyFood);
+            Console.WriteLine("Total Food for 40 Days (lbs):" +fortyDayFood);
+
+            break;
+        
+        case 3:
+            //Ending the program
+            Console.WriteLine("Goodbye");
+
+            break;
+
+        default:
+            //Catching invalid inputs
+            Console.WriteLine("Invalid Input: Please Try Again.");
+            break;
+
+    }
+}
+
+//Thanks for everything you do!!!!
