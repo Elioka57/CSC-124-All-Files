@@ -1,0 +1,730 @@
+// Week 7: Final Project - Noah's Ark Inventory System
+
+Console.WriteLine("=== Noah's Ark Inventory System ===");
+
+ArkManifest manifest = new ArkManifest();
+
+FoodStorage storage = new FoodStorage();
+storage.AddFood("Grain", 40000);
+storage.AddFood("Meat", 40000);
+
+bool running = true;
+
+while (running)
+{
+    Console.WriteLine();
+    Console.WriteLine("===== MENU =====");
+    Console.WriteLine("1. Add Animal");
+    Console.WriteLine("2. View All Animals");
+    Console.WriteLine("3. Search for Animal");
+    Console.WriteLine("4. Remove Animal");
+    Console.WriteLine("5. Generate Voyage Report");
+    Console.WriteLine("6. Exit");
+    Console.Write("Choose an option: ");
+
+    string choice = Console.ReadLine() ?? "";
+
+    switch (choice)
+    {
+        case "1":
+            Console.Write("Enter animal name: ");
+            string name = Console.ReadLine() ?? "";
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                Console.WriteLine("Name cannot be empty.");
+                break;
+            }
+
+            Console.Write("Enter number of animals (1 or 2): ");
+
+            if (!int.TryParse(Console.ReadLine(), out int count) ||
+                count <= 0 || count > 2)
+            {
+                Console.WriteLine("Each species must have between 1 and 2 animals.");
+                break;
+            }
+
+            Console.Write("Enter food needed per animal per day (lbs): ");
+
+            if (!double.TryParse(Console.ReadLine(), out double food) ||
+                double.IsNaN(food) || double.IsInfinity(food) || food < 0)
+            {
+                Console.WriteLine("Enter a valid non-negative number.");
+                break;
+            }
+
+            bool carnivore = false;
+            bool validCarnivoreAnswer = false;
+
+            while (!validCarnivoreAnswer)
+            {
+                Console.Write("Is this animal a carnivore? (yes/no): ");
+                string carnivoreAnswer =
+                    (Console.ReadLine() ?? "").Trim().ToLower();
+                
+                if (carnivoreAnswer == "yes" || carnivoreAnswer == "y")
+                {
+                    carnivore = true;
+                    validCarnivoreAnswer = true;
+                }
+                else if (carnivoreAnswer == "no" || carnivoreAnswer == "n")
+                {
+                    carnivore = false;
+                    validCarnivoreAnswer = true;
+                }
+                else
+                {
+                    Console.WriteLine("Please enter yes or no");
+                }
+            }
+
+            
+            Console.Write("Enter size (small, medium, large): ");
+            string size = (Console.ReadLine() ?? "").ToLower();
+
+            if (size != "small" && size != "medium" && size != "large")
+            {
+                Console.WriteLine("Invalid size.");
+                break;
+            }
+
+            Animal newAnimal = new Animal(
+                name, count, food, carnivore, size);
+
+            if (size == "large")
+                newAnimal.Deck = "Lower";
+            else if (size == "medium")
+                newAnimal.Deck = "Middle";
+            else
+                newAnimal.Deck = "Upper";
+
+            if (manifest.AddAnimal(newAnimal))
+            {
+                Console.WriteLine(name + " added successfully!");
+
+                if (carnivore)
+                {
+                    Console.WriteLine(
+                        "WARNING: Carnivore has been assigned separate housing!");
+                }
+            }
+
+            break;
+
+        case "2":
+            manifest.DisplayAllAnimals();
+            manifest.DisplayPenUsage();
+            break;
+
+        case "3":
+            Console.Write("Enter animal name to search: ");
+            string searchName = Console.ReadLine() ?? "";
+
+            Animal? foundAnimal = manifest.FindAnimal(searchName);
+
+            if (foundAnimal != null)
+                foundAnimal.DisplayInfo();
+            else
+                Console.WriteLine("Animal not found.");
+
+            break;
+
+        case "4":
+            Console.Write("Enter animal name to remove: ");
+            string removeName = Console.ReadLine() ?? "";
+
+            if (manifest.RemoveAnimal(removeName))
+                Console.WriteLine(removeName + " removed.");
+            else
+                Console.WriteLine("Animal not found.");
+
+            break;
+
+        case "5":
+            Console.Write("Enter voyage length in days: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int days) || days <= 0)
+            {
+                Console.WriteLine("Enter a valid positive number of days.");
+                break;
+            }
+
+            manifest.DisplayAnimalFoodReport();
+            manifest.DisplayFloorFoodReport();
+            manifest.DisplayPenUsage();
+
+            VoyageReport.GenerateVoyageReport(
+                manifest, storage, days);
+
+            break;
+
+        case "6":
+            running = false;
+            Console.WriteLine("Goodbye!");
+            break;
+
+        default:
+            Console.WriteLine("Invalid choice. Please try again.");
+            break;
+    }
+}
+
+
+// ============================
+// ANIMAL CLASS
+// ============================
+
+class Animal
+{
+    private string _name = "";
+
+    public string Name
+    {
+        get { return _name; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                _name = value;
+            else
+                throw new ArgumentException("Animal name cannot be empty.");
+        }
+    }
+
+    private int _count;
+
+    public int Count
+    {
+        get { return _count; }
+        set
+        {
+            if (value > 0 && value <= 2)
+                _count = value;
+            else
+                throw new ArgumentException(
+                    "Animal count must be between 1 and 2.");
+        }
+    }
+
+    public string Size { get; set; }
+
+    public string Deck { get; set; } = "Upper";
+
+    private double _foodPerDay;
+
+    public double FoodPerDay
+    {
+        get { return _foodPerDay; }
+        set
+        {
+            if (value >= 0 &&
+                !double.IsNaN(value) &&
+                !double.IsInfinity(value))
+                _foodPerDay = value;
+            else
+                throw new ArgumentException(
+                    "Food per day cannot be negative.");
+        }
+    }
+
+    public bool IsCarnivore { get; set; }
+
+    public Animal(
+        string name,
+        int count,
+        double food,
+        bool carnivore,
+        string size)
+    {
+        Name = name;
+        Count = count;
+        FoodPerDay = food;
+        IsCarnivore = carnivore;
+        Size = size;
+    }
+
+    public double CalculateDailyFood()
+    {
+        return Count * FoodPerDay;
+    }
+
+    public double CalculateVoyageFood(int days)
+    {
+        return CalculateDailyFood() * days;
+    }
+
+    public int GetFloorAssignment()
+    {
+        switch (Size.ToLower())
+        {
+            case "large": return 1;
+            case "medium": return 2;
+            case "small": return 3;
+            default: return 0;
+        }
+    }
+
+    public void DisplayInfo()
+    {
+        Console.WriteLine("Name: " + Name);
+        Console.WriteLine("Count: " + Count);
+        Console.WriteLine("Size: " + Size);
+        Console.WriteLine("Food per day per animal: " + FoodPerDay);
+        Console.WriteLine("Is Carnivore?: " + IsCarnivore);
+        Console.WriteLine("Floor Assignment: " + GetFloorAssignment());
+        Console.WriteLine("Deck: " + Deck);
+        Console.WriteLine("Total Daily Food: " + CalculateDailyFood());
+
+        if (IsCarnivore)
+        {
+            Console.WriteLine(
+                "WARNING: ANIMAL REQUIRES SEPARATE HOUSING FROM PREY ANIMALS!");
+        }
+    }
+}
+
+
+// ============================
+// ARK MANIFEST CLASS
+// ============================
+
+class ArkManifest
+{
+    private List<Animal> animals = new List<Animal>();
+
+    // Adds an animal while checking species limits and pen capacity.
+    public bool AddAnimal(Animal animal)
+    {
+        for (int i = 0; i < animals.Count; i++)
+        {
+            if (animals[i].Name.ToLower() == animal.Name.ToLower())
+            {
+                Console.WriteLine("That species is already in the manifest.");
+                return false;
+            }
+        }
+
+        if (animal.Count > 2)
+        {
+            Console.WriteLine("Only 2 animals of each species are allowed.");
+            return false;
+        }
+
+        int currentPens = GetDeckPensUsed(animal.Deck);
+        int newPens = GetPensAfterAdding(animal);
+
+        if (newPens > 40)
+        {
+            Console.WriteLine("WARNING: " + animal.Deck + " floor is full!");
+            Console.WriteLine("All 40 pens are occupied.");
+            return false;
+        }
+
+        animals.Add(animal);
+
+        Console.WriteLine("Pens occupied on " + animal.Deck +
+            " floor: " + newPens + "/40");
+
+        return true;
+    }
+
+    // Calculates the number of animals that fit in one pen.
+    private int GetAnimalsPerPen(string deck)
+    {
+        if (deck.ToLower() == "lower")
+            return 2;
+        else if (deck.ToLower() == "middle")
+            return 4;
+        else
+            return 6;
+    }
+
+    // Calculates pen usage after adding a new animal group.
+    private int GetPensAfterAdding(Animal newAnimal)
+    {
+        int nonCarnivores = 0;
+        int carnivoreGroups = 0;
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            if (animals[i].Deck.ToLower() == newAnimal.Deck.ToLower())
+            {
+                if (animals[i].IsCarnivore)
+                    carnivoreGroups++;
+                else
+                    nonCarnivores += animals[i].Count;
+            }
+        }
+
+        if (newAnimal.IsCarnivore)
+            carnivoreGroups++;
+        else
+            nonCarnivores += newAnimal.Count;
+
+        int animalsPerPen = GetAnimalsPerPen(newAnimal.Deck);
+
+        int nonCarnivorePens =
+            (nonCarnivores + animalsPerPen - 1) / animalsPerPen;
+
+        return nonCarnivorePens + carnivoreGroups;
+    }
+
+    // Counts the pens currently used on a floor.
+    public int GetDeckPensUsed(string deck)
+    {
+        int nonCarnivores = 0;
+        int carnivoreGroups = 0;
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            if (animals[i].Deck.ToLower() == deck.ToLower())
+            {
+                if (animals[i].IsCarnivore)
+                    carnivoreGroups++;
+                else
+                    nonCarnivores += animals[i].Count;
+            }
+        }
+
+        int animalsPerPen = GetAnimalsPerPen(deck);
+
+        int nonCarnivorePens =
+            (nonCarnivores + animalsPerPen - 1) / animalsPerPen;
+
+        return nonCarnivorePens + carnivoreGroups;
+    }
+
+    // Displays pen usage for all three floors.
+    public void DisplayPenUsage()
+    {
+        Console.WriteLine();
+        Console.WriteLine("===== PEN ALLOTMENT =====");
+
+        DisplayOneFloorPenUsage("Lower");
+        DisplayOneFloorPenUsage("Middle");
+        DisplayOneFloorPenUsage("Upper");
+    }
+
+    private void DisplayOneFloorPenUsage(string deck)
+    {
+        int used = GetDeckPensUsed(deck);
+        int available = 40 - used;
+
+        Console.WriteLine(deck + " Floor: " +
+            used + "/40 pens occupied");
+
+        Console.WriteLine("Available pens: " + available);
+    }
+
+    public bool RemoveAnimal(string name)
+    {
+        Animal? animal = FindAnimal(name);
+
+        if (animal != null)
+        {
+            animals.Remove(animal);
+            return true;
+        }
+
+        return false;
+    }
+
+    public Animal? FindAnimal(string name)
+    {
+        for (int i = 0; i < animals.Count; i++)
+        {
+            if (animals[i].Name.ToLower() == name.ToLower())
+                return animals[i];
+        }
+
+        return null;
+    }
+
+    public int GetAnimalCount()
+    {
+        return animals.Count;
+    }
+
+    public int GetTotalIndividuals()
+    {
+        int total = 0;
+
+        for (int i = 0; i < animals.Count; i++)
+            total += animals[i].Count;
+
+        return total;
+    }
+
+    public double GetTotalDailyFood()
+    {
+        double total = 0;
+
+        for (int i = 0; i < animals.Count; i++)
+            total += animals[i].CalculateDailyFood();
+
+        return total;
+    }
+
+    public List<Animal> GetAllAnimals()
+    {
+        return animals;
+    }
+
+    public void DisplayAllAnimals()
+    {
+        if (animals.Count == 0)
+        {
+            Console.WriteLine("No animals in the manifest.");
+            return;
+        }
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            Console.WriteLine("============================");
+            animals[i].DisplayInfo();
+        }
+    }
+
+    public void DisplayAnimalFoodReport()
+    {
+        Console.WriteLine();
+        Console.WriteLine("===== DAILY FOOD BY ANIMAL =====");
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            Console.WriteLine(
+                animals[i].Name + ": " +
+                animals[i].CalculateDailyFood() + " lbs/day");
+        }
+    }
+
+    public void DisplayFloorFoodReport()
+    {
+        Console.WriteLine();
+        Console.WriteLine("===== DAILY FOOD REPORT BY FLOOR =====");
+
+        Console.WriteLine("Lower Floor: " +
+            GetDeckFoodRequirement("Lower") + " lbs/day");
+
+        Console.WriteLine("Middle Floor: " +
+            GetDeckFoodRequirement("Middle") + " lbs/day");
+
+        Console.WriteLine("Upper Floor: " +
+            GetDeckFoodRequirement("Upper") + " lbs/day");
+    }
+
+    public Dictionary<string, List<Animal>> GetAnimalsByDeck()
+    {
+        Dictionary<string, List<Animal>> decks =
+            new Dictionary<string, List<Animal>>();
+
+        decks.Add("Lower", new List<Animal>());
+        decks.Add("Middle", new List<Animal>());
+        decks.Add("Upper", new List<Animal>());
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            string deck = animals[i].Deck.ToLower();
+
+            if (deck == "lower")
+                decks["Lower"].Add(animals[i]);
+            else if (deck == "middle")
+                decks["Middle"].Add(animals[i]);
+            else if (deck == "upper")
+                decks["Upper"].Add(animals[i]);
+        }
+
+        return decks;
+    }
+
+    public double GetDeckFoodRequirement(string deck)
+    {
+        double total = 0;
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            if (animals[i].Deck.ToLower() == deck.ToLower())
+                total += animals[i].CalculateDailyFood();
+        }
+
+        return total;
+    }
+
+    public int GetDeckAnimalCount(string deck)
+    {
+        int total = 0;
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            if (animals[i].Deck.ToLower() == deck.ToLower())
+                total += animals[i].Count;
+        }
+
+        return total;
+    }
+
+    public int GetDeckSpeciesCount(string deck)
+    {
+        int total = 0;
+
+        for (int i = 0; i < animals.Count; i++)
+        {
+            if (animals[i].Deck.ToLower() == deck.ToLower())
+                total++;
+        }
+
+        return total;
+    }
+}
+
+
+// ============================
+// FOOD STORAGE CLASS
+// ============================
+
+class FoodStorage
+{
+    private Dictionary<string, double> supplies =
+        new Dictionary<string, double>();
+
+    public void AddFood(string type, double pounds)
+    {
+        if (string.IsNullOrWhiteSpace(type) ||
+            pounds < 0 ||
+            double.IsNaN(pounds) ||
+            double.IsInfinity(pounds))
+        {
+            Console.WriteLine("Invalid food amount or type.");
+            return;
+        }
+
+        if (supplies.ContainsKey(type))
+            supplies[type] += pounds;
+        else
+            supplies.Add(type, pounds);
+    }
+
+    public void UseFood(string type, double pounds)
+    {
+        if (pounds < 0 ||
+            double.IsNaN(pounds) ||
+            double.IsInfinity(pounds))
+        {
+            Console.WriteLine("Food amount cannot be negative.");
+            return;
+        }
+
+        if (supplies.ContainsKey(type) && supplies[type] >= pounds)
+            supplies[type] -= pounds;
+        else
+            Console.WriteLine("Not enough food in storage.");
+    }
+
+    public double GetSupply(string type)
+    {
+        if (supplies.ContainsKey(type))
+            return supplies[type];
+
+        return 0;
+    }
+
+    public double GetTotalFood()
+    {
+        double total = 0;
+
+        List<string> foodTypes = new List<string>(supplies.Keys);
+
+        for (int i = 0; i < foodTypes.Count; i++)
+            total += supplies[foodTypes[i]];
+
+        return total;
+    }
+
+    public void DisplaySupplies()
+    {
+        List<string> foodTypes = new List<string>(supplies.Keys);
+
+        for (int i = 0; i < foodTypes.Count; i++)
+        {
+            Console.WriteLine(
+                foodTypes[i] + ": " +
+                supplies[foodTypes[i]] + " lbs");
+        }
+    }
+}
+
+
+// ============================
+// VOYAGE REPORT CLASS
+// ============================
+
+class VoyageReport
+{
+    public static void GenerateVoyageReport(
+        ArkManifest manifest,
+        FoodStorage storage,
+        int days)
+    {
+        Console.WriteLine();
+        Console.WriteLine("===== ARK VOYAGE REPORT =====");
+        Console.WriteLine("Voyage Length: " + days + " days");
+
+        Console.WriteLine();
+        Console.WriteLine("===== ANIMAL TOTALS =====");
+
+        Console.WriteLine("Total Species: " +
+            manifest.GetAnimalCount());
+
+        Console.WriteLine("Total Individual Animals: " +
+            manifest.GetTotalIndividuals());
+
+        Console.WriteLine();
+        Console.WriteLine("===== DECK BREAKDOWN =====");
+
+        Console.WriteLine("Lower Deck: " +
+            manifest.GetDeckSpeciesCount("Lower") + " species, " +
+            manifest.GetDeckAnimalCount("Lower") + " animals, " +
+            manifest.GetDeckFoodRequirement("Lower") + " lbs/day");
+
+        Console.WriteLine("Middle Deck: " +
+            manifest.GetDeckSpeciesCount("Middle") + " species, " +
+            manifest.GetDeckAnimalCount("Middle") + " animals, " +
+            manifest.GetDeckFoodRequirement("Middle") + " lbs/day");
+
+        Console.WriteLine("Upper Deck: " +
+            manifest.GetDeckSpeciesCount("Upper") + " species, " +
+            manifest.GetDeckAnimalCount("Upper") + " animals, " +
+            manifest.GetDeckFoodRequirement("Upper") + " lbs/day");
+
+        double dailyFood = manifest.GetTotalDailyFood();
+        double voyageFood = dailyFood * days;
+
+        Console.WriteLine();
+        Console.WriteLine("===== FOOD REQUIREMENTS =====");
+
+        Console.WriteLine("Total Daily Food: " +
+            dailyFood + " lbs");
+
+        Console.WriteLine("Total Food Needed for Voyage: " +
+            voyageFood + " lbs");
+
+        Console.WriteLine();
+        Console.WriteLine("===== CURRENT FOOD SUPPLIES =====");
+
+        storage.DisplaySupplies();
+
+        double totalSupplies = storage.GetTotalFood();
+
+        Console.WriteLine();
+        Console.WriteLine("Total Food Available: " +
+            totalSupplies + " lbs");
+
+        Console.WriteLine();
+        Console.WriteLine("===== SUPPLY STATUS =====");
+
+        if (totalSupplies >= voyageFood)
+            Console.WriteLine("Are supplies sufficient? YES");
+        else
+            Console.WriteLine("Are supplies sufficient? NO");
+    }
+}
